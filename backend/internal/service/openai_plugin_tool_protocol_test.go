@@ -45,6 +45,30 @@ func TestPluginNativeToolsKeepsLegacyConversionAndDoesNotDropMalformedTools(t *t
 	require.Len(t, invalid["tools"], 1, "do not silently drop a declared tool")
 }
 
+func TestPluginNativeToolsKeepsDeclarationIDsForPlugin(t *testing.T) {
+	const declarationID = "at_019a503a-4123-7123-8123-123456789abc"
+	for _, nativeTools := range []bool{false, true} {
+		body := map[string]any{
+			"model": "gpt-6-sol", "instructions": "keep",
+			"input": []any{
+				map[string]any{"type": "additional_tools", "id": declarationID, "tools": []any{map[string]any{"type": "function", "name": "check"}}},
+				map[string]any{"type": "item_reference", "id": declarationID},
+			},
+		}
+		result := applyCodexOAuthTransformWithOptions(body, codexOAuthTransformOptions{IsCodexCLI: true, PluginNativeTools: nativeTools})
+		require.NoError(t, result.Error)
+		input := body["input"].([]any)
+		require.Len(t, input, 2)
+		want := declarationID
+		if !nativeTools {
+			want = "at_019a503a412371238123123456789abc"
+		}
+		for _, item := range input {
+			require.Equal(t, want, item.(map[string]any)["id"], "host normalization must respect the negotiated plugin boundary")
+		}
+	}
+}
+
 func TestPluginNativeToolsNegotiationAndHotReplacement(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	c, _ := gin.CreateTestContext(httptest.NewRecorder())

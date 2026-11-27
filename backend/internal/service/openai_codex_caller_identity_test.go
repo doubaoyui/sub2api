@@ -37,9 +37,9 @@ func TestCodexCallerIdentityAcrossAccountsAndTransports(t *testing.T) {
 				}
 				original, err := json.Marshal(input)
 				require.NoError(t, err)
-				body, _, err := applyCodexAccountIdentityClientMetadataRaw(original, account, 77)
+				body, _, err := applyCodexAccountIdentityClientMetadataRaw(original, account, 77, "")
 				require.NoError(t, err)
-				applyCodexAccountIdentityClientMetadataMap(input, account, 77)
+				applyCodexAccountIdentityClientMetadataMap(input, account, 77, "")
 				mapped, err := json.Marshal(input)
 				require.NoError(t, err)
 				require.JSONEq(t, string(mapped), string(body), "raw and decoded paths must agree")
@@ -87,7 +87,7 @@ func TestCodexCallerIdentitySeparatesCallersAndExplicitKeys(t *testing.T) {
 		require.NotEqual(t, scopeCodexAccountIdentityValue(account, 1, kind, "first"), scopeCodexAccountIdentityValue(account, 1, kind, "second"))
 	}
 	body := map[string]any{"prompt_cache_key": "explicit-key", "client_metadata": map[string]any{"session_id": "different-session"}}
-	applyCodexAccountIdentityClientMetadataMap(body, account, 1)
+	applyCodexAccountIdentityClientMetadataMap(body, account, 1, "")
 	require.NotEqual(t, body["prompt_cache_key"], body["client_metadata"].(map[string]any)["session_id"], "do not collapse intentionally distinct client values")
 	require.Equal(t, isolateOpenAIUpstreamSessionID(1, account, "explicit-key"), body["prompt_cache_key"])
 	for _, raw := range []string{"", "  "} {
@@ -95,7 +95,7 @@ func TestCodexCallerIdentitySeparatesCallersAndExplicitKeys(t *testing.T) {
 	}
 	apiKeyAccount := &Account{Platform: PlatformOpenAI, Type: AccountTypeAPIKey}
 	original := []byte(`{"prompt_cache_key":"raw","client_metadata":{"session_id":"raw"}}`)
-	next, changed, err := applyCodexAccountIdentityClientMetadataRaw(original, apiKeyAccount, 1)
+	next, changed, err := applyCodexAccountIdentityClientMetadataRaw(original, apiKeyAccount, 1, "")
 	require.NoError(t, err)
 	require.False(t, changed)
 	require.Equal(t, original, next, "API-key upstream behavior is unchanged")
@@ -114,7 +114,7 @@ func TestCodexCallerExplicitSessionIsNotReplacedByDifferentCacheKey(t *testing.T
 			c.Request.Header.Set("conversation_id", "explicit-conversation")
 			body, err := json.Marshal(map[string]any{"model": "gpt-5.6-codex", "prompt_cache_key": rawKey})
 			require.NoError(t, err)
-			body, _, err = applyCodexAccountIdentityClientMetadataRaw(body, account, 77)
+			body, _, err = applyCodexAccountIdentityClientMetadataRaw(body, account, 77, "explicit-session")
 			require.NoError(t, err)
 			service := &OpenAIGatewayService{}
 			req, err := service.buildUpstreamRequest(context.Background(), c, account, body, "token", true, rawKey, true)
@@ -132,6 +132,51 @@ func TestCodexCallerExplicitSessionIsNotReplacedByDifferentCacheKey(t *testing.T
 			require.Equal(t, isolateOpenAIUpstreamSessionID(77, account, "explicit-session"), req.Header.Get("session_id"))
 			require.NotEqual(t, req.Header.Get("session_id"), gjson.GetBytes(body, "prompt_cache_key").String())
 			previous = req.Header
+		}
+	}
+}
+
+func TestCodexCallerForkKeepsParentCacheAcrossAccountFailover(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	const parentSession = "parent-session"
+	var parentKey, forkSession string
+	for _, workspace := range []string{"workspace-a", "workspace-b", ""} {
+		account := &Account{Platform: PlatformOpenAI, Type: AccountTypeOAuth, Credentials: map[string]any{"chatgpt_account_id": workspace}}
+		for _, session := range []string{parentSession, "fork-session"} {
+			body := map[string]any{
+				"model": "gpt-5.6-codex", "prompt_cache_key": parentSession,
+				"client_metadata": map[string]any{"session_id": session},
+			}
+			raw, err := json.Marshal(body)
+			require.NoError(t, err)
+			projected, _, err := applyCodexAccountIdentityClientMetadataRaw(raw, account, 77, parentSession)
+			require.NoError(t, err)
+			applyCodexAccountIdentityClientMetadataMap(body, account, 77, parentSession)
+			mapped, err := json.Marshal(body)
+			require.NoError(t, err)
+			require.JSONEq(t, string(projected), string(mapped))
+			key := gjson.GetBytes(projected, "prompt_cache_key").String()
+			if parentKey == "" {
+				parentKey = key
+			}
+			require.Equal(t, parentKey, key, "fork and account failover must both preserve the parent's cache key")
+			c, _ := gin.CreateTestContext(httptest.NewRecorder())
+			c.Request = httptest.NewRequest(http.MethodPost, "/v1/responses", nil)
+			c.Request.Header.Set("session-id", parentSession)
+			c.Set("api_key", &APIKey{ID: 77})
+			req, err := (&OpenAIGatewayService{}).buildUpstreamRequest(context.Background(), c, account, projected, "token", true, parentSession, true)
+			require.NoError(t, err)
+			require.Equal(t, parentKey, req.Header.Get("session_id"))
+			bodySession := gjson.GetBytes(projected, "client_metadata.session_id").String()
+			if session == parentSession {
+				require.Equal(t, parentKey, bodySession)
+			} else {
+				require.NotEqual(t, parentKey, bodySession, "the fork must keep its own identity")
+				if forkSession == "" {
+					forkSession = bodySession
+				}
+				require.Equal(t, forkSession, bodySession)
+			}
 		}
 	}
 }
