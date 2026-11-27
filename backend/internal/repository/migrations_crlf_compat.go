@@ -1,0 +1,45 @@
+package repository
+
+// Checksums of the 37 CRLF migrations embedded in 0.2.19-plugin.1.
+// Each pair is {official LF checksum, released CRLF checksum}. These exact
+// bytes were verified against that released binary; do not infer variants for
+// arbitrary migrations. Keep database records unchanged and never rerun SQL.
+var releasedCRLFMigrationChecksums = map[string][2]string{
+	"001_init.sql":                                {"9ba0369779484625edcea7a7d1d4582397e31546db9149b05004990a3f16c630", "fade7bb6dcaca61b99a93f6378f656e456d74a33e3a65aa703cae3626ec496f8"},
+	"002_account_type_migration.sql":              {"aad3816e44f58ff007ea4df8092aae580f3f85180314c1deb1b1054b20892bbf", "00246c65e2f9807a1060cad0e5f506bfa8c1c517a94bb68122c6dc325d8f1c63"},
+	"003_subscription.sql":                        {"4642fcb1ccd7954b1d3eef8f795cfba2ce21431257346cc5a7568cde61a60b13", "57709b8cdaa29b813f308f1852473ef6cf745406b7e961b54844bc6db7dbe54a"},
+	"004_add_redeem_code_notes.sql":               {"fb171d084795906ce8e388eec34133dfa256e1ecb1621083f12aa47c6368bfd8", "80661fe9dde6ef247b1202449f88b425965c6baf58bbefc8615c32c5c4bd177e"},
+	"005_schema_parity.sql":                       {"2ae9e9ff98adb2a684aeb4d839be7ee00e7a26af167460f886133ac55361b5bf", "350f5494021d0845c1b0cb680f25524c2f0bd9c1881b826beba81094bf974973"},
+	"006_fix_invalid_subscription_expires_at.sql": {"ed5d6553a86578d987088331bc8810808b75e554a160b66ff4626815ea838354", "161e74412ecd44954dde7e86b628e324409645996617abf85b14fa1c92a90675"},
+	"007_add_user_allowed_groups.sql":             {"76694d87e70be4fa9d9f27cd308717685a426d9a64ded36a5a9517956ebec972", "eabb4861781275066ce69fb2fa2e8ebd8d85d6e6aeb9f5db10411caf8ebe71ea"},
+	"008_seed_default_group.sql":                  {"f4bd452fb097a509120399b6121abb17d1a212330185b40f1e5ec69c6e16954a", "779bb19c08e341122c4810ef322a63761b293af97fc0acca41e44f52954187ea"},
+	"009_fix_usage_logs_cache_columns.sql":        {"9a3c22b296ea5a628eb8b35b34318f035b9ac177dfc7d1db26b0901dcd98bafb", "c473176bfc4482375f2c552fbcea8d441c21cc0eeb97968f4efa85268782a985"},
+	"010_add_usage_logs_aggregated_indexes.sql":   {"3537ff30a25b71c93458f77e08ce5b60355e0a3068bfd49e2d9bdb6e6deee027", "13b2692df0526465d7c9849a681ebb1d12663873054e6e26af2752916eb74fa0"},
+	"011_remove_duplicate_unique_indexes.sql":     {"ae4c6f5bab86f399ad812b7ffc927402c0a8decef85bf7c3d7a8877863ba520e", "5297a27ebb25f669168674caf29431a65ed99f02b536e867bc30846b226573b8"},
+	"012_add_user_subscription_soft_delete.sql":   {"5c829927c7f882fbe0258239c3673f865b03dfc3ee274674d7a2cedb06deaf24", "43ea332453fa5f9e7311a063df395b87d6ce4f8504d982cd0cd2119405396340"},
+	"013_log_orphan_allowed_groups.sql":           {"4f2d8e9078f02de763977963f711ed2e82587b9ac72947c1b8019594b49d6dd8", "2dcd5b8f69619342da8c7ab320e678e9766fd0ca0611ec6cd90f55bd535036ba"},
+	"014_drop_legacy_allowed_groups.sql":          {"b63fc37ba6a6ffdcb50e082250be5f34f40632597d568bb97247c607198befcc", "85904474f7aca09a5722b1437a5ca73faee9c244a35b0747d1576200727b1135"},
+	"015_fix_settings_unique_constraint.sql":      {"b6f7f2244cb66fa5a5b088a1f40d2694b95e23fce971bc2562bcbe306efe48d3", "079fd55ca994316909e507491c4b104221a5a347ed75bc5d0babc6e52561bc71"},
+	"016_soft_delete_partial_unique_indexes.sql":  {"213c9358247ca0072d9c6a441eb7e1df9513e7e8040e6ca4f0d616c319f588ba", "a0f194f2dc66c5964f411c9daca5940172e5f7cfc3a540a4698025d5a572e018"},
+	"018_user_attributes.sql":                     {"af99c63b62dcd029b52b2693281e0dea4dfc751dadefd4cbbc894359f2cc8014", "1832caafe8aeec2464c4ad8096cc056c34e81b57fa50a21549b788c6fa40d0f4"},
+	"019_migrate_wechat_to_attributes.sql":        {"d45e05b4bb722b287377790583c2677b8666dbf7e02b626c93468491d4ce8cf8", "4a55a1a97b984a760a5ce6b1c3b813d5d673be4822812be63bdabb9ecb8fa151"},
+	"020_add_temp_unschedulable.sql":              {"0ffee69180cdb20aba0116dc2c20da781bbe9bd2418d41f30880bbf12f51efbe", "e6cb1e850ea1e9fa0f681fc9cb4f94dd47cb180b63d6c05f5b0189f8460ea76f"},
+	"024_add_gemini_tier_id.sql":                  {"b54de1b9a4423224f7aef5e644d1af115214d58dd61befd3c25db3e709b9163a", "e64ab05ddd42d118ad457c65986a9071c7ced37fa1f6a31e3e49fe7c8f48169e"},
+	"026_ops_metrics_aggregation_tables.sql":      {"cff5e8fe80d8f8fd94cf6d9f2b01065f9b3ebdff8a99f941b927d530a418ba62", "533695ca4c9c5f8296537de247dcadc302c8ee94a72f246a13c23777a2126bab"},
+	"027_usage_billing_consistency.sql":           {"68df49831cadfb2c5d1f8e24b8b36068be454cca9fdf6df1141593ee20c98dd8", "f48fab067f4b5c56f790725b64d3ae4773c6e4f507573c70b43bd376e4ce97e9"},
+	"028_add_account_notes.sql":                   {"8d52c15e184ffe112185eeaea5bad35afe3761dfb7cc9e9b1644445134420300", "e3bbe576a78f430ab056bf75e26b921593dc488771f09555d33cfc67ebc35be4"},
+	"028_add_usage_logs_user_agent.sql":           {"024d6dd42321b3c0f35cf8e15766e1dda993c08c1d69878e8888d6cb4bccde2d", "0ad853a9b112f84fbfdb4d6e93ead0fcde9d256014660a94da25db65bbd6adac"},
+	"028_group_image_pricing.sql":                 {"e1276ed19c083a32eb62272abc9a9640e3aca1dc0cee8fc661de873959421d80", "14d8e9dab5bcc70b2f38316d3ac28abb59c213593558152538b2523afba17d3a"},
+	"029_add_group_claude_code_restriction.sql":   {"f0c5bb461d29a64410ed05a3f2dd478cf42deddbf1013e23f9468c573455f1be", "2eea3571e9d92615b15d652ce8c5d47a0729eb017f954f17f7cc66225ad9f78e"},
+	"029_usage_log_image_fields.sql":              {"ce14c36d169e6d6d070069d11f35a8622298436c204a54a0ae580f0e63396a4f", "9177d89a689a859870412355fea6f451c82cd3794b5a5158523ddc653f8f6aa3"},
+	"030_add_account_expires_at.sql":              {"d6ea81863b7d7031426009ed081ce76b14325664aa1782dd496a527ca0dab85b", "be24d45daa936f47eb8193a9832bc36aeeea5c59629399a5ae06083bdf8e9954"},
+	"031_add_ip_address.sql":                      {"c9ce8db0e582b1a844e8529bb0cf3bd6ccf5bf6fa0949bb4955a963801a97da0", "3eb490f1ac8d3d1b00c13eefaa57939ea4540e1f34176e8734ee6d3733e3c80b"},
+	"032_add_api_key_ip_restriction.sql":          {"e0f084b7533d53faee48f122a04ef3988625e61c6356448a07085236d8c96122", "29e5fd55f1f677b243fb6bfcfc7c5734953297f6a36f7c805b7569f401be5fca"},
+	"033_add_promo_codes.sql":                     {"913c0f2a90943c51aa0134cf7f4339dfdafad8b5e14738159a1841f14b4f8ff9", "59a4e97b3583b8b9fcfa4b051d12b4be1c2c399778dba6051a9134d25c464a65"},
+	"033_ops_monitoring_vnext.sql":                {"accf363544d187aecad4f1c68fe34118f86d1a931465e66490c530d3f3f1106d", "0cc67df172241d19848322ca0fb7511ad77d1c957c4197a530db9ab22a0921af"},
+	"034_ops_upstream_error_events.sql":           {"1b2e69d10195f0264b034873e0a9d96bb946072886aad9f63307c08808689a56", "04bec4c445aadae78533fd0c3832af945c715324a3e5880fa22ffe78f0bdf741"},
+	"034_usage_dashboard_aggregation_tables.sql":  {"20bf67f62858c3c292c66ea667e9ac7d5c7b645077e6413a03700be1b480d962", "e6017e5c363b932820e1d588a34381bff2fc5b365bc1c855c1228a9426a8f658"},
+	"035_usage_logs_partitioning.sql":             {"91a02804ee4292e1dc33cda28335725b1011236bb19f577d2c8e6b4bcbffd3ba", "d3c8cf6948b99be53aaf78e9b4c24dc2834f609ebfea6c44f659a1587fa75484"},
+	"036_ops_error_logs_add_is_count_tokens.sql":  {"ed9ee240c43ef259f18a7ca440d73f285988d2aa57af229e0b69344f11af3bf4", "b837aee746235564a7350f433fc1f9b9c652f8a5d3bbb01a3cffb43069a22d7b"},
+	"036_scheduler_outbox.sql":                    {"e88635e14a2b9f04041495890c3d98125bae119ecf3936c070d82e017ee2a4c0", "9c1e0788e95aa3fa2d7693626c0e405fb85e28053829b319509464f4bc988739"},
+}

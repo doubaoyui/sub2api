@@ -80,6 +80,11 @@ RUN --mount=type=cache,id=sub2api-gomod,target=/go/pkg/mod \
 # Copy backend source first
 COPY backend/ ./
 
+# Migration checksums depend on exact embedded bytes. Reject CRLF source before
+# compilation instead of publishing an image incompatible with official LF DBs.
+RUN if LC_ALL=C grep -l "$(printf '\r')" migrations/*.sql; then \
+    echo 'SQL migrations must use official LF line endings; fix the build checkout.' >&2; exit 1; fi
+
 # Copy frontend dist from previous stage (must be after backend copy to avoid being overwritten)
 COPY --from=frontend-builder /app/backend/internal/web/dist ./internal/web/dist
 

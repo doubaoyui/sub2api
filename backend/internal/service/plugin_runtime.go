@@ -26,6 +26,7 @@ import (
 )
 
 type pluginRuntime struct {
+	nativeTools  bool
 	installation *PluginInstallation
 	client       *hcplugin.Client
 	api          pluginv1.TransportPluginClient
@@ -93,6 +94,11 @@ func startPluginRuntime(ctx context.Context, installation *PluginInstallation, s
 		info.ProtocolVersion != pluginv1.ProtocolVersion || info.TransportApiVersion != pluginv1.TransportAPIVersion {
 		runtime.kill()
 		return nil, errors.New("插件运行时信息与已校验清单不一致")
+	}
+	for _, capability := range info.Capabilities {
+		if capability == pluginNativeToolsCapability {
+			runtime.nativeTools = true
+		}
 	}
 	health, err := api.Health(infoCtx, &pluginv1.HealthRequest{})
 	if err != nil || !health.Healthy {

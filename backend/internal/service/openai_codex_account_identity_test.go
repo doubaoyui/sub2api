@@ -22,7 +22,7 @@ func (s *codexAccountIdentityRepoStub) GetByID(_ context.Context, _ int64) (*Acc
 	return s.account, nil
 }
 
-func TestCodexRequestBodyIdentityNamespaceIsStablePerOAuthAccount(t *testing.T) {
+func TestCodexRequestBodyConversationIdentitySurvivesAccountFailover(t *testing.T) {
 	body := []byte(`{"model":"gpt-5.6-codex","prompt_cache_key":"client-session","client_metadata":{"x-codex-installation-id":"client-installation","session_id":"client-session","thread_id":"client-thread","x-codex-window-id":"client-window","x-codex-turn-metadata":"{\"installation_id\":\"client-installation\",\"session_id\":\"client-session\",\"thread_id\":\"client-thread\",\"turn_id\":\"client-turn\",\"window_id\":\"client-window\"}"}}`)
 	account11 := &Account{ID: 11, Platform: PlatformOpenAI, Type: AccountTypeOAuth, Credentials: map[string]any{"chatgpt_account_id": "chatgpt-account-11"}}
 	account19 := &Account{ID: 19, Platform: PlatformOpenAI, Type: AccountTypeOAuth, Credentials: map[string]any{"chatgpt_account_id": "chatgpt-account-19"}}
@@ -47,7 +47,11 @@ func TestCodexRequestBodyIdentityNamespaceIsStablePerOAuthAccount(t *testing.T) 
 	}
 	for _, path := range paths {
 		require.NotEqual(t, gjson.GetBytes(body, path).String(), gjson.GetBytes(first, path).String(), path)
-		require.NotEqual(t, gjson.GetBytes(first, path).String(), gjson.GetBytes(second, path).String(), path)
+		if path == "client_metadata.x-codex-installation-id" {
+			require.NotEqual(t, gjson.GetBytes(first, path).String(), gjson.GetBytes(second, path).String(), path)
+		} else {
+			require.Equal(t, gjson.GetBytes(first, path).String(), gjson.GetBytes(second, path).String(), path)
+		}
 	}
 	require.Equal(t, gjson.GetBytes(first, "prompt_cache_key").String(), gjson.GetBytes(first, "client_metadata.session_id").String())
 
@@ -56,7 +60,11 @@ func TestCodexRequestBodyIdentityNamespaceIsStablePerOAuthAccount(t *testing.T) 
 	require.NoError(t, json.Unmarshal([]byte(gjson.GetBytes(first, "client_metadata.x-codex-turn-metadata").String()), &embeddedFirst))
 	require.NoError(t, json.Unmarshal([]byte(gjson.GetBytes(second, "client_metadata.x-codex-turn-metadata").String()), &embeddedSecond))
 	for _, field := range []string{"installation_id", "session_id", "thread_id", "turn_id", "window_id"} {
-		require.NotEqual(t, embeddedFirst[field], embeddedSecond[field], field)
+		if field == "installation_id" {
+			require.NotEqual(t, embeddedFirst[field], embeddedSecond[field], field)
+		} else {
+			require.Equal(t, embeddedFirst[field], embeddedSecond[field], field)
+		}
 	}
 }
 
@@ -156,7 +164,11 @@ func TestBuildOpenAIWSHeadersNamespacesCodexIdentityByOAuthAccount(t *testing.T)
 	for _, header := range []string{"session_id", "x-codex-installation-id", "thread-id", "x-codex-window-id", "x-client-request-id"} {
 		require.NotEmpty(t, first.Get(header), header)
 		require.Equal(t, first.Get(header), firstAgain.Get(header), header)
-		require.NotEqual(t, first.Get(header), second.Get(header), header)
+		if header == "x-codex-installation-id" {
+			require.NotEqual(t, first.Get(header), second.Get(header), header)
+		} else {
+			require.Equal(t, first.Get(header), second.Get(header), header)
+		}
 	}
 
 	httpRequest, err := service.buildUpstreamRequest(
@@ -224,7 +236,11 @@ func TestBuildUpstreamRequestNamespacesCodexIdentityByOAuthAccount(t *testing.T)
 		checked++
 		require.NotEmpty(t, first.Get(header), header)
 		require.Equal(t, first.Get(header), firstAgain.Get(header), "same account must retain stable identity: %s", header)
-		require.NotEqual(t, first.Get(header), second.Get(header), "account failover must rotate upstream identity: %s", header)
+		if header == "x-codex-installation-id" || header == "x-codex-turn-metadata" {
+			require.NotEqual(t, first.Get(header), second.Get(header), "installation identity remains credential-scoped: %s", header)
+		} else {
+			require.Equal(t, first.Get(header), second.Get(header), "account failover must preserve conversation identity: %s", header)
+		}
 	}
 	require.GreaterOrEqual(t, checked, 5, "test must exercise the real outbound identity surface")
 }

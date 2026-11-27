@@ -945,15 +945,31 @@ func (m *PluginManager) ReadUIAsset(ctx context.Context, id int64, relative stri
 }
 
 func (m *PluginManager) RoundTripOpenAIOAuth(ctx context.Context, request *http.Request, proxyURL string, account *Account) (*http.Response, bool, error) {
+	nativeTools := pluginNativeToolsContext(ctx)
 	if !m.ShouldRouteOpenAIOAuth(account) {
+		if nativeTools != nil {
+			return nil, true, errors.New("工具协议接管期间插件路由已改变；请求未发送")
+		}
 		return nil, false, nil
 	}
 	route := m.route.Load()
 	if route == nil {
+		if nativeTools != nil {
+			return nil, true, errors.New("工具协议接管期间插件路由已移除；请求未发送")
+		}
 		return nil, false, nil
 	}
 	if route.runtime == nil {
 		return nil, true, fmt.Errorf("OpenAI OAuth 插件不可用: %s", route.unavailable)
+	}
+	if nativeTools != nil && !route.runtime.nativeTools {
+		return nil, true, errors.New("当前插件不支持已选择的工具协议；请求未发送")
+	}
+	request = request.Clone(ctx)
+	request.Header.Del(pluginNativeToolsHeader)
+	request.Header.Del(pluginToolAliasesHeader)
+	if nativeTools != nil {
+		request.Header.Set(pluginNativeToolsHeader, "native-v1")
 	}
 	if route.runtime.client.Exited() {
 		runtimeErr := errors.New("OpenAI OAuth 插件进程已退出")
@@ -974,6 +990,12 @@ func (m *PluginManager) RoundTripOpenAIOAuth(ctx context.Context, request *http.
 			}
 		}
 		return nil, true, err
+	}
+	if aliasErr := consumePluginToolAliases(nativeTools, response); aliasErr != nil {
+		if response != nil && response.Body != nil {
+			_ = response.Body.Close()
+		}
+		return nil, true, aliasErr
 	}
 	return response, true, nil
 }

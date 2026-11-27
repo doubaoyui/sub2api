@@ -227,6 +227,7 @@ func (s *OpenAIGatewayService) ForwardAsAnthropic(
 			return nil, fmt.Errorf("unmarshal for codex transform: %w", err)
 		}
 		codexResult := applyCodexOAuthTransformWithOptions(reqBody, codexOAuthTransformOptions{
+			PluginNativeTools:       s.stagePluginNativeTools(c, account),
 			SkipDefaultInstructions: true,
 			PreserveToolCallIDs:     true,
 		})

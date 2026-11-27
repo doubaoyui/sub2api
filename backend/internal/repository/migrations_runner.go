@@ -488,6 +488,12 @@ func newMigrationChecksumCompatibilityRule(fileChecksum string, acceptedDBChecks
 }
 
 func isMigrationChecksumCompatible(name, dbChecksum, fileChecksum string) bool {
+	// The Windows-built 0.2.19-plugin.1 image embedded 37 migrations with CRLF.
+	// Accept only its verified checksum pairs when upgrading to the original LF
+	// files. Do not rewrite existing records or relax validation for other edits.
+	if pair, ok := releasedCRLFMigrationChecksums[name]; ok && fileChecksum == pair[0] && dbChecksum == pair[1] {
+		return true
+	}
 	rule, ok := migrationChecksumCompatibilityRules[name]
 	if !ok {
 		return false

@@ -16,6 +16,7 @@ import (
 const codexAccountIdentityNamespaceVersion = "v1"
 
 const codexAccountIdentitySourceContextKey = "openai_codex_account_identity_source"
+const codexPassthroughClientCacheKey = "openai_passthrough_client_prompt_cache_key"
 
 // prepareCodexAccountIdentitySource resolves credential shadows once per selected
 // attempt. The handler reuses gin.Context across failover attempts, so every entry
@@ -74,24 +75,34 @@ func codexAccountIdentityNamespace(account *Account) string {
 	return ""
 }
 
-// isolateOpenAIUpstreamSessionID preserves the existing API-key isolation while
-// adding the selected OAuth credential namespace. A scheduler failover therefore
-// cannot send the same session/conversation identity through two upstream accounts.
+// isolateOpenAIUpstreamSessionID isolates callers, not scheduled credentials.
+// Use the same projection for headers and prompt_cache_key, including when the
+// request has no client_metadata. Account failover must not change a conversation.
 func isolateOpenAIUpstreamSessionID(apiKeyID int64, account *Account, raw string) string {
+	if account == nil || !account.IsOpenAIOAuthLike() {
+		return isolateOpenAISessionID(apiKeyID, raw)
+	}
+	return scopeCodexCallerIdentityValue(apiKeyID, "session", raw)
+}
+
+func scopeCodexCallerIdentityValue(apiKeyID int64, kind, raw string) string {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return ""
 	}
-	namespace := codexAccountIdentityNamespace(account)
-	if namespace == "" {
-		return isolateOpenAISessionID(apiKeyID, raw)
+	if kind == "prompt-cache" {
+		kind = "session"
 	}
-	sum := sha256.Sum256([]byte(fmt.Sprintf("u%d:a%s:%s", apiKeyID, namespace, raw)))
-	return fmt.Sprintf("%x", sum[:8])
+	return deriveStableUUIDv4(fmt.Sprintf("sub2api:codex-caller-identity:v1:key:%d:kind:%s:value:%s", apiKeyID, kind, raw))
 }
 
 func scopeCodexAccountIdentityValue(account *Account, apiKeyID int64, kind, raw string) string {
 	raw = strings.TrimSpace(raw)
+	// Installation identity remains credential-scoped. Conversation, turn,
+	// window and request identities follow the caller across account switches.
+	if kind != "installation" {
+		return scopeCodexCallerIdentityValue(apiKeyID, kind, raw)
+	}
 	namespace := codexAccountIdentityNamespace(account)
 	if raw == "" || namespace == "" {
 		return raw
@@ -124,7 +135,7 @@ var codexAccountIdentityFields = []struct {
 }
 
 func applyCodexAccountIdentityFields(values map[string]any, account *Account, apiKeyID int64) bool {
-	if values == nil || codexAccountIdentityNamespace(account) == "" {
+	if values == nil || account == nil || !account.IsOpenAIOAuthLike() {
 		return false
 	}
 	changed := false
@@ -163,14 +174,12 @@ func applyCodexAccountIdentityEmbeddedMetadata(values map[string]any, account *A
 }
 
 func applyCodexAccountIdentityClientMetadataMap(requestBody map[string]any, account *Account, apiKeyID int64) bool {
-	if requestBody == nil || codexAccountIdentityNamespace(account) == "" {
+	if requestBody == nil || account == nil || !account.IsOpenAIOAuthLike() {
 		return false
 	}
 	changed := false
 	clientMetadata, _ := requestBody["client_metadata"].(map[string]any)
-	originalBodySessionID := ""
 	if clientMetadata != nil {
-		originalBodySessionID, _ = clientMetadata["session_id"].(string)
 		if applyCodexAccountIdentityFields(clientMetadata, account, apiKeyID) {
 			changed = true
 		}
@@ -179,11 +188,7 @@ func applyCodexAccountIdentityClientMetadataMap(requestBody map[string]any, acco
 		}
 	}
 	if raw, ok := requestBody["prompt_cache_key"].(string); ok && strings.TrimSpace(raw) != "" {
-		kind := "prompt-cache"
-		if strings.TrimSpace(originalBodySessionID) != "" && raw == originalBodySessionID {
-			kind = "session"
-		}
-		next := scopeCodexAccountIdentityValue(account, apiKeyID, kind, raw)
+		next := scopeCodexAccountIdentityValue(account, apiKeyID, "prompt-cache", raw)
 		if next != raw {
 			requestBody["prompt_cache_key"] = next
 			changed = true
@@ -196,7 +201,7 @@ func applyCodexAccountIdentityClientMetadataMap(requestBody map[string]any, acco
 // subobjects with gjson/sjson. The passthrough hot path never unmarshals the
 // potentially multi-megabyte request body.
 func applyCodexAccountIdentityClientMetadataRaw(body []byte, account *Account, apiKeyID int64) ([]byte, bool, error) {
-	if len(body) == 0 || codexAccountIdentityNamespace(account) == "" {
+	if len(body) == 0 || account == nil || !account.IsOpenAIOAuthLike() {
 		return body, false, nil
 	}
 	root := gjson.ParseBytes(body)
@@ -206,13 +211,11 @@ func applyCodexAccountIdentityClientMetadataRaw(body []byte, account *Account, a
 
 	next := body
 	changed := false
-	originalBodySessionID := ""
 	if cm := gjson.GetBytes(body, "client_metadata"); cm.IsObject() {
 		clientMetadata := map[string]any{}
 		if err := json.Unmarshal([]byte(cm.Raw), &clientMetadata); err != nil {
 			return body, false, fmt.Errorf("decode client_metadata for account identity: %w", err)
 		}
-		originalBodySessionID, _ = clientMetadata["session_id"].(string)
 		metadataChanged := applyCodexAccountIdentityFields(clientMetadata, account, apiKeyID)
 		if applyCodexAccountIdentityEmbeddedMetadata(clientMetadata, account, apiKeyID) {
 			metadataChanged = true
@@ -232,11 +235,7 @@ func applyCodexAccountIdentityClientMetadataRaw(body []byte, account *Account, a
 	}
 	if promptCacheKey := gjson.GetBytes(body, "prompt_cache_key"); promptCacheKey.Type == gjson.String && strings.TrimSpace(promptCacheKey.String()) != "" {
 		raw := promptCacheKey.String()
-		kind := "prompt-cache"
-		if strings.TrimSpace(originalBodySessionID) != "" && raw == originalBodySessionID {
-			kind = "session"
-		}
-		scoped := scopeCodexAccountIdentityValue(account, apiKeyID, kind, raw)
+		scoped := scopeCodexAccountIdentityValue(account, apiKeyID, "prompt-cache", raw)
 		if scoped != raw {
 			rewritten, err := sjson.SetBytes(next, "prompt_cache_key", scoped)
 			if err != nil {
@@ -250,7 +249,7 @@ func applyCodexAccountIdentityClientMetadataRaw(body []byte, account *Account, a
 }
 
 func applyCodexAccountIdentityHeaders(headers http.Header, account *Account, apiKeyID int64) {
-	if headers == nil || codexAccountIdentityNamespace(account) == "" {
+	if headers == nil || account == nil || !account.IsOpenAIOAuthLike() {
 		return
 	}
 	for _, field := range codexAccountIdentityFields {

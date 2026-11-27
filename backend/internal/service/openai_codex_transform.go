@@ -90,6 +90,9 @@ type codexTransformResult struct {
 }
 
 type codexOAuthTransformOptions struct {
+	// The negotiated plugin owns route-specific tool compatibility. Preserve
+	// native tool nodes until its actual Rust/Excel/Pi/Kilo route is selected.
+	PluginNativeTools                   bool
 	IsCodexCLI                          bool
 	IsCompact                           bool
 	SkipDefaultInstructions             bool
@@ -268,20 +271,22 @@ func applyCodexOAuthTransformWithOptions(reqBody map[string]any, opts codexOAuth
 		result.Modified = true
 	}
 
-	if normalizeCodexTools(reqBody) {
+	if normalizeCodexToolsWithPolicy(reqBody, opts.PluginNativeTools) {
 		result.Modified = true
 	}
 	// Collect aliases only after prompt/functions/function_call compatibility
 	// has produced the final Responses protocol nodes. Otherwise references
 	// introduced by those migrations can retain the reserved name.
-	toolNameReverse, toolNamesChanged, err := aliasOpenAIOAuthReservedToolNames(reqBody)
-	if err != nil {
-		result.Error = err
-		return result
-	}
-	result.ToolNameReverse = toolNameReverse
-	if toolNamesChanged {
-		result.Modified = true
+	if !opts.PluginNativeTools {
+		toolNameReverse, toolNamesChanged, err := aliasOpenAIOAuthReservedToolNames(reqBody)
+		if err != nil {
+			result.Error = err
+			return result
+		}
+		result.ToolNameReverse = toolNameReverse
+		if toolNamesChanged {
+			result.Modified = true
+		}
 	}
 	if normalizeCodexToolChoice(reqBody) {
 		result.Modified = true
@@ -328,8 +333,9 @@ func applyCodexOAuthTransformWithOptions(reqBody map[string]any, opts codexOAuth
 			result.Modified = true
 		}
 		input = filterCodexInputWithOptions(input, codexInputFilterOptions{
-			PreserveReferences: needsToolContinuation,
-			PreserveCallIDs:    opts.PreserveToolCallIDs,
+			PreserveNativeTools: opts.PluginNativeTools,
+			PreserveReferences:  needsToolContinuation,
+			PreserveCallIDs:     opts.PreserveToolCallIDs,
 		})
 		reqBody["input"] = input
 		result.Modified = true
@@ -1529,8 +1535,9 @@ func isInstructionsEmpty(reqBody map[string]any) bool {
 }
 
 type codexInputFilterOptions struct {
-	PreserveReferences bool
-	PreserveCallIDs    bool
+	PreserveNativeTools bool
+	PreserveReferences  bool
+	PreserveCallIDs     bool
 }
 
 // filterCodexInput 按需过滤 item_reference 与 id。
@@ -1619,6 +1626,12 @@ func filterCodexInputWithOptions(input []any, opts codexInputFilterOptions) []an
 			continue
 		}
 		typ, _ := m["type"].(string)
+		if opts.PreserveNativeTools && (isCodexToolCallItemType(typ) || typ == "additional_tools" || typ == "item_reference") {
+			// Keep names, call IDs, item IDs, arguments/output and order intact.
+			// Invalid native nodes are not silently repaired into different calls.
+			filtered = append(filtered, item)
+			continue
+		}
 
 		// chatgpt.com codex (OAuth path) runs with store=false (forced by
 		// applyCodexOAuthTransform). Replaying a reasoning item with its rs_*
@@ -1800,6 +1813,10 @@ func codexInputItemRequiresName(typ string) bool {
 }
 
 func normalizeCodexTools(reqBody map[string]any) bool {
+	return normalizeCodexToolsWithPolicy(reqBody, false)
+}
+
+func normalizeCodexToolsWithPolicy(reqBody map[string]any, preserveInvalid bool) bool {
 	rawTools, ok := reqBody["tools"]
 	if !ok || rawTools == nil {
 		return false
@@ -1837,6 +1854,10 @@ func normalizeCodexTools(reqBody map[string]any) bool {
 		functionValue, hasFunction := toolMap["function"]
 		function, ok := functionValue.(map[string]any)
 		if !hasFunction || functionValue == nil || !ok || function == nil {
+			if preserveInvalid {
+				validTools = append(validTools, toolMap)
+				continue
+			}
 			// Drop invalid function tools.
 			modified = true
 			continue
