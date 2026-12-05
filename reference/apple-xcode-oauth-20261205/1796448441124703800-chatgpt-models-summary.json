@@ -1,0 +1,119 @@
+{
+  "url": "https://api.chatgpt.com/v1/models",
+  "method": "GET",
+  "status": 200,
+  "content_type": "application/json",
+  "request_id": "88350d19-426b-4635-b6bb-2fbdaaf4493b",
+  "response_bytes": 2832,
+  "elapsed_seconds": 2.467,
+  "body_keys": [
+    "object",
+    "data",
+    "first_id",
+    "has_more",
+    "last_id"
+  ],
+  "models": [
+    {
+      "id": "model_UaIy1ELDAzhub0N35qsJUeQs",
+      "object": "model",
+      "category": "reasoning",
+      "context_window": 200000,
+      "description": "Most powerful model with reasoning capabilities",
+      "display_name": "GPT-5 (Thinking)",
+      "is_flagship": false,
+      "is_user_selectable": true,
+      "max_output_tokens": 100000,
+      "name": "gpt-5-apple-2025-08-07-low-reasoning",
+      "reasoning_levels": [
+        {
+          "default": false,
+          "name": "Minimal"
+        },
+        {
+          "default": true,
+          "name": "Low"
+        },
+        {
+          "default": false,
+          "name": "Medium"
+        },
+        {
+          "default": false,
+          "name": "High"
+        }
+      ],
+      "release_label": "beta",
+      "sort_key": "2025-08-07-004",
+      "version": "2025-08-07"
+    },
+    {
+      "id": "model_03mDXHa6Ee0hY4iD5MF1oOST",
+      "object": "model",
+      "category": "reasoning",
+      "context_window": 200000,
+      "description": "Most powerful model",
+      "display_name": "GPT-5",
+      "is_flagship": true,
+      "is_user_selectable": true,
+      "max_output_tokens": 100000,
+      "name": "gpt-5-2025-08-07-apple-ev3",
+      "reasoning_levels": [
+        {
+          "default": true,
+          "name": "Minimal"
+        },
+        {
+          "default": false,
+          "name": "Low"
+        },
+        {
+          "default": false,
+          "name": "Medium"
+        },
+        {
+          "default": false,
+          "name": "High"
+        }
+      ],
+      "release_label": "beta",
+      "sort_key": "2025-08-07-002",
+      "version": "2025-08-07"
+    },
+    {
+      "id": "model_RdSu4C1YA3OVZmpPJD5I6Dsx",
+      "object": "model",
+      "category": "non_reasoning",
+      "context_window": 1047576,
+      "description": "Balanced for intelligence and speed",
+      "display_name": "GPT-4.1 mini",
+      "is_flagship": false,
+      "is_user_selectable": false,
+      "max_output_tokens": 32768,
+      "name": "gpt-4.1-mini-apple-2025-04-14-ev3",
+      "reasoning_levels": [],
+      "release_label": "stable",
+      "sort_key": "2025-04-14-002",
+      "version": "2025-04-14"
+    },
+    {
+      "id": "model_Nh0lhRNmev8ybHarlWwPmgle",
+      "object": "model",
+      "category": "non_reasoning",
+      "context_window": 1047576,
+      "description": "Flagship model for complex tasks",
+      "display_name": "GPT-4.1",
+      "is_flagship": false,
+      "is_user_selectable": true,
+      "max_output_tokens": 32768,
+      "name": "gpt-4.1-apple-2025-04-14-ev3",
+      "reasoning_levels": [],
+      "release_label": "stable",
+      "sort_key": "2025-04-14-001",
+      "version": "2025-04-14"
+    }
+  ],
+  "error": null,
+  "inference_attempted": false,
+  "automatic_retry": false
+}

@@ -1,0 +1,23 @@
+{
+  "url": "https://api.chatgpt.com/v1/responses",
+  "method": "POST",
+  "status": 404,
+  "content_type": "application/json",
+  "request_id": "0d799c49-9a21-499d-b36c-4c1b4575866c",
+  "response_bytes": 144,
+  "elapsed_seconds": 0.642,
+  "body_keys": [
+    "error"
+  ],
+  "error": {
+    "message": "Invalid URL (POST /v1/responses)",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": null
+  },
+  "response_status": null,
+  "usage": null,
+  "explicit_requested_model": "gpt-4.1-mini-apple-2025-04-14-ev3",
+  "automatic_retry": false,
+  "automatic_model_fallback": false
+}

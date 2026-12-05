@@ -1,0 +1,27 @@
+{
+  "scp": [
+    "apple.v1.request",
+    "openid",
+    "offline_access"
+  ],
+  "token_response_scope": "apple.v1.request openid offline_access",
+  "aud": [
+    "https://api.openai.com/v1"
+  ],
+  "claim_keys": [
+    "aud",
+    "client_id",
+    "exp",
+    "https://api.openai.com/auth",
+    "https://api.openai.com/mfa",
+    "iat",
+    "iss",
+    "jti",
+    "nbf",
+    "pwd_auth_time",
+    "scp",
+    "session_id",
+    "sub"
+  ],
+  "interpretation": "Metadata only; scopes do not establish endpoint support."
+}

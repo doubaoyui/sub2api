@@ -1,0 +1,23 @@
+{
+  "url": "https://api.chatgpt.com/v1/sessions/responses",
+  "method": "POST",
+  "status": 400,
+  "content_type": "application/json",
+  "request_id": "2646e12d-188b-4d9b-947d-e5830e88b7df",
+  "response_bytes": 547,
+  "elapsed_seconds": 0.614,
+  "body_keys": [
+    "error"
+  ],
+  "error": {
+    "message": "Invalid value: 'gpt-5.6-terra'. Supported values are: 'gpt-4o-apple', 'gpt-4o-apple-2025-02-03', 'gpt-4o-mini-apple', 'gpt-4o-mini-apple-ev3', 'gpt-5-apple-2025-07-30', 'gpt-5-apple-2025-07-30-ev3', 'gpt-4.1-apple-2025-04-14-ev3', 'gpt-4.1-mini-apple-2025-04-14-ev3', 'apple-base-model', 'apple-base-model-beta', 'apple-fallback-model', 'apple-fallback-model-beta', 'gpt-apple-latest', 'gpt-image-1', and 'gpt-image-1.5'.",
+    "type": "invalid_request_error",
+    "param": "model",
+    "code": "invalid_value"
+  },
+  "explicit_requested_model": "gpt-5.6-terra",
+  "response_status": null,
+  "usage": null,
+  "automatic_retry": false,
+  "automatic_model_fallback": false
+}

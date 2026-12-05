@@ -1,0 +1,34 @@
+{
+  "id_token_signature_verified": true,
+  "issuer_verified": true,
+  "audience_verified": true,
+  "expiry_verified": true,
+  "signing_algorithm": "RS256",
+  "scope": "apple.v1.request openid offline_access",
+  "access_token_expires_in_seconds": 864000,
+  "nonce_requested": false,
+  "at_hash_present_and_verified": true,
+  "id_token_claim_names": [
+    "acr",
+    "amr",
+    "at_hash",
+    "aud",
+    "auth_provider",
+    "auth_time",
+    "exp",
+    "https://api.openai.com/auth",
+    "iat",
+    "iss",
+    "jti",
+    "rat",
+    "sid",
+    "sub"
+  ],
+  "id_token_auth_claim_names": [
+    "chatgpt_account_id",
+    "user_id"
+  ],
+  "plan_type": null,
+  "workspace_id_present": true,
+  "inference_attempted": false
+}

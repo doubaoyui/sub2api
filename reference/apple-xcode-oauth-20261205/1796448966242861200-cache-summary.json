@@ -1,0 +1,214 @@
+[
+  {
+    "case": "repeat",
+    "index": 0,
+    "same_session": false,
+    "http_status": 200,
+    "request_bytes": 25210,
+    "request_sha256": "d29dd4c37b980832bc5b458c50291ad169d5d768ef3d78970b0000a25e0dd61b",
+    "first_body_seconds": 0.69,
+    "total_seconds": 1.085,
+    "response_bytes": 15701,
+    "request_id": "80f5c938-7c90-4912-998f-09b6bf17efc5",
+    "headers": {
+      "chatgpt-version": "2024-04-25",
+      "openai-processing-ms": "71",
+      "cf-cache-status": "DYNAMIC"
+    },
+    "body_keys": [],
+    "error": null,
+    "event_types": [
+      "session.created",
+      "session.response.created",
+      "session.response.notices.updated",
+      "session.response.choices[].added",
+      "session.response.choices[].in_progress",
+      "session.response.choices[].items[].added",
+      "session.response.choices[].items[].message.content[].added",
+      "session.response.choices[].items[].message.content[].text.value.delta",
+      "session.response.choices[].items[].message.content[].text.value.done",
+      "session.response.choices[].items[].message.content[].done",
+      "session.response.input_moderation.updated",
+      "session.response.choices[].items[].done",
+      "session.response.choices[].moderation.updated",
+      "session.response.choices[].completed",
+      "session.response.choices[].done",
+      "session.response.done",
+      "session_rate_limits.updated"
+    ],
+    "terminal_event_received": true,
+    "response_status": "completed",
+    "response_model": "gpt-4.1-mini-apple-2025-04-14-ev3",
+    "output_text": "CACHE_PROBE_OK",
+    "usage": null,
+    "terminal_keys": [
+      "id",
+      "object",
+      "created_at",
+      "choices",
+      "input_moderation",
+      "model",
+      "notices",
+      "privacy_pass_redemption_response",
+      "response_configuration_id",
+      "response_configuration_rule_id",
+      "session_id",
+      "upgrade_suggestion"
+    ],
+    "response_configuration_id": null,
+    "response_configuration_rule_id": null,
+    "rate_limit_event_received": true,
+    "metric_fields": [
+      {
+        "path": "[].session_rate_limits.updated.image_generator_calls.usage",
+        "value": 0
+      },
+      {
+        "path": "[].session_rate_limits.updated.responses.usage",
+        "value": 2
+      }
+    ],
+    "automatic_retry": false
+  },
+  {
+    "case": "repeat",
+    "index": 1,
+    "same_session": false,
+    "http_status": 200,
+    "request_bytes": 25210,
+    "request_sha256": "d29dd4c37b980832bc5b458c50291ad169d5d768ef3d78970b0000a25e0dd61b",
+    "first_body_seconds": 0.586,
+    "total_seconds": 0.87,
+    "response_bytes": 15701,
+    "request_id": "adb92268-a4c4-4506-899c-1181d901f53c",
+    "headers": {
+      "chatgpt-version": "2024-04-25",
+      "openai-processing-ms": "74",
+      "cf-cache-status": "DYNAMIC"
+    },
+    "body_keys": [],
+    "error": null,
+    "event_types": [
+      "session.created",
+      "session.response.created",
+      "session.response.notices.updated",
+      "session.response.choices[].added",
+      "session.response.choices[].in_progress",
+      "session.response.input_moderation.updated",
+      "session.response.choices[].items[].added",
+      "session.response.choices[].items[].message.content[].added",
+      "session.response.choices[].items[].message.content[].text.value.delta",
+      "session.response.choices[].items[].message.content[].text.value.done",
+      "session.response.choices[].items[].message.content[].done",
+      "session.response.choices[].items[].done",
+      "session.response.choices[].moderation.updated",
+      "session.response.choices[].completed",
+      "session.response.choices[].done",
+      "session.response.done",
+      "session_rate_limits.updated"
+    ],
+    "terminal_event_received": true,
+    "response_status": "completed",
+    "response_model": "gpt-4.1-mini-apple-2025-04-14-ev3",
+    "output_text": "CACHE_PROBE_OK",
+    "usage": null,
+    "terminal_keys": [
+      "id",
+      "object",
+      "created_at",
+      "choices",
+      "input_moderation",
+      "model",
+      "notices",
+      "privacy_pass_redemption_response",
+      "response_configuration_id",
+      "response_configuration_rule_id",
+      "session_id",
+      "upgrade_suggestion"
+    ],
+    "response_configuration_id": null,
+    "response_configuration_rule_id": null,
+    "rate_limit_event_received": true,
+    "metric_fields": [
+      {
+        "path": "[].session_rate_limits.updated.image_generator_calls.usage",
+        "value": 0
+      },
+      {
+        "path": "[].session_rate_limits.updated.responses.usage",
+        "value": 3
+      }
+    ],
+    "automatic_retry": false
+  },
+  {
+    "case": "repeat",
+    "index": 2,
+    "same_session": true,
+    "http_status": 200,
+    "request_bytes": 25210,
+    "request_sha256": "d29dd4c37b980832bc5b458c50291ad169d5d768ef3d78970b0000a25e0dd61b",
+    "first_body_seconds": 0.683,
+    "total_seconds": 0.849,
+    "response_bytes": 15423,
+    "request_id": "17da4d73-ccaa-4d98-b5f0-9dd1c18faa82",
+    "headers": {
+      "chatgpt-version": "2024-04-25",
+      "openai-processing-ms": "137",
+      "cf-cache-status": "DYNAMIC"
+    },
+    "body_keys": [],
+    "error": null,
+    "event_types": [
+      "session.response.created",
+      "session.response.notices.updated",
+      "session.response.choices[].added",
+      "session.response.choices[].in_progress",
+      "session.response.input_moderation.updated",
+      "session.response.choices[].items[].added",
+      "session.response.choices[].items[].message.content[].added",
+      "session.response.choices[].items[].message.content[].text.value.delta",
+      "session.response.choices[].items[].message.content[].text.value.done",
+      "session.response.choices[].items[].message.content[].done",
+      "session.response.choices[].items[].done",
+      "session.response.choices[].moderation.updated",
+      "session.response.choices[].completed",
+      "session.response.choices[].done",
+      "session.response.done",
+      "session_rate_limits.updated"
+    ],
+    "terminal_event_received": true,
+    "response_status": "completed",
+    "response_model": "gpt-4.1-mini-apple-2025-04-14-ev3",
+    "output_text": "CACHE_PROBE_OK",
+    "usage": null,
+    "terminal_keys": [
+      "id",
+      "object",
+      "created_at",
+      "choices",
+      "input_moderation",
+      "model",
+      "notices",
+      "privacy_pass_redemption_response",
+      "response_configuration_id",
+      "response_configuration_rule_id",
+      "session_id",
+      "upgrade_suggestion"
+    ],
+    "response_configuration_id": null,
+    "response_configuration_rule_id": null,
+    "rate_limit_event_received": true,
+    "metric_fields": [
+      {
+        "path": "[].session_rate_limits.updated.image_generator_calls.usage",
+        "value": 0
+      },
+      {
+        "path": "[].session_rate_limits.updated.responses.usage",
+        "value": 4
+      }
+    ],
+    "automatic_retry": false
+  }
+]

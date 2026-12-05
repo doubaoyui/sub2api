@@ -1,0 +1,23 @@
+{
+  "url": "https://api.chatgpt.com/v1/sessions/responses",
+  "method": "POST",
+  "status": 400,
+  "content_type": "application/json",
+  "request_id": "7f4901ca-cafc-4d0e-8e63-852c0bb5b630",
+  "response_bytes": 197,
+  "elapsed_seconds": 0.697,
+  "body_keys": [
+    "error"
+  ],
+  "error": {
+    "message": "Missing required parameter: 'input[0].message'.",
+    "type": "invalid_request_error",
+    "param": "input[0].message",
+    "code": "missing_required_parameter"
+  },
+  "explicit_requested_model": "gpt-4.1-mini-apple-2025-04-14-ev3",
+  "response_status": null,
+  "usage": null,
+  "automatic_retry": false,
+  "automatic_model_fallback": false
+}

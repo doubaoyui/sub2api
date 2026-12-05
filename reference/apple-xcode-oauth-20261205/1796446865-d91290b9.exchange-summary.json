@@ -1,0 +1,25 @@
+{
+  "status": 200,
+  "content_type": "application/json",
+  "response_keys": [
+    "access_token",
+    "token_type",
+    "expires_in",
+    "scope",
+    "id_token",
+    "earliest_refresh_at",
+    "refresh_token"
+  ],
+  "token_presence": {
+    "access_token": true,
+    "id_token": true,
+    "refresh_token": true
+  },
+  "token_type": "Bearer",
+  "scope": "apple.v1.request openid offline_access",
+  "expires_in": 864000,
+  "transaction_status": "token_received_unvalidated",
+  "error": null,
+  "id_token_verified": false,
+  "inference_attempted": false
+}

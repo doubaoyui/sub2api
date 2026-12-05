@@ -1,0 +1,23 @@
+{
+  "url": "https://api.chatgpt.com/v1/sessions/responses",
+  "method": "POST",
+  "status": 400,
+  "content_type": "application/json",
+  "request_id": "b15d91c6-e4c8-44eb-bd68-3c7e7723c295",
+  "response_bytes": 262,
+  "elapsed_seconds": 0.702,
+  "body_keys": [
+    "error"
+  ],
+  "error": {
+    "message": "Invalid value: 'input_text'. Supported values are: 'text', 'text_selection', 'image_url', and 'code_context'.",
+    "type": "invalid_request_error",
+    "param": "input[0].message.content[0].type",
+    "code": "invalid_value"
+  },
+  "explicit_requested_model": "gpt-4.1-mini-apple-2025-04-14-ev3",
+  "response_status": null,
+  "usage": null,
+  "automatic_retry": false,
+  "automatic_model_fallback": false
+}

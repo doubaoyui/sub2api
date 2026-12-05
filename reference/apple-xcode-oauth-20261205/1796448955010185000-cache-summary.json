@@ -1,0 +1,32 @@
+[
+  {
+    "case": "include",
+    "index": 0,
+    "same_session": false,
+    "http_status": 400,
+    "request_bytes": 198,
+    "request_sha256": "375b3d9f992e02ebc9488adc6b485bab8ad8bc0fbbae3a84206d370d7453fe0d",
+    "first_body_seconds": 0.9,
+    "total_seconds": 0.901,
+    "response_bytes": 291,
+    "request_id": "c5041a08-474b-40c0-ab2e-c81a50b659c4",
+    "headers": {
+      "chatgpt-version": "2024-04-25",
+      "openai-processing-ms": "22",
+      "cf-cache-status": "DYNAMIC"
+    },
+    "body_keys": [
+      "error"
+    ],
+    "error": {
+      "message": "Invalid value: 'usage'. Supported values are: 'instructions', 'image_gen_instructions', 'resolved_template_instructions', and 'choices[].raw_conversation_json'.",
+      "type": "invalid_request_error",
+      "param": "include[0]",
+      "code": "invalid_value"
+    },
+    "response_status": null,
+    "usage": null,
+    "metric_fields": [],
+    "automatic_retry": false
+  }
+]

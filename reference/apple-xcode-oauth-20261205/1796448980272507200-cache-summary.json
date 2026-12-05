@@ -1,0 +1,32 @@
+[
+  {
+    "case": "include",
+    "index": 0,
+    "same_session": false,
+    "http_status": 400,
+    "request_bytes": 224,
+    "request_sha256": "d82273c11d6b3410579849078b3b89feac1cf6741830d33b65ddae724ac1ed61",
+    "first_body_seconds": 0.788,
+    "total_seconds": 0.789,
+    "response_bytes": 167,
+    "request_id": "d134bdc1-d8b4-4aea-9688-4d6087ecbf7f",
+    "headers": {
+      "chatgpt-version": "2024-04-25",
+      "openai-processing-ms": "127",
+      "cf-cache-status": "DYNAMIC"
+    },
+    "body_keys": [
+      "error"
+    ],
+    "error": {
+      "message": "'choices[].raw_conversation_json' is not supported",
+      "type": "invalid_request_error",
+      "param": "include",
+      "code": null
+    },
+    "response_status": null,
+    "usage": null,
+    "metric_fields": [],
+    "automatic_retry": false
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "case": "models",
+    "status": 403,
+    "elapsed_seconds": 1.789,
+    "content_type": "application/json",
+    "request_id": "13dd85fe-4ef1-415a-bfef-7b3d49edaf74",
+    "response_keys": [
+      "error"
+    ],
+    "error": "You have insufficient permissions for this operation. Missing scopes: api.model.read. Check that you have the correct role in your organization (Reader, Writer, Owner) and project (Viewer, Member, Owner), and if you're using a restricted API key, that it has the necessary scopes.",
+    "model_ids": [],
+    "usage": null,
+    "response_status": null
+  },
+  {
+    "case": "responses",
+    "status": 429,
+    "elapsed_seconds": 1.485,
+    "content_type": "application/json",
+    "request_id": "req_988eba1e66ab427c866f2c42a127d13f",
+    "response_keys": [
+      "error"
+    ],
+    "error": {
+      "code": "credit_balance_exhausted",
+      "type": "insufficient_quota",
+      "param": null,
+      "message": "You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+    },
+    "model_ids": [],
+    "usage": null,
+    "response_status": null
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "access_token_format": "jwt",
+  "claims_independently_signature_verified": false,
+  "bound_to_verified_id_token_via_at_hash": true,
+  "aud": [
+    "https://api.openai.com/v1"
+  ],
+  "scope": null,
+  "claim_names": [
+    "aud",
+    "client_id",
+    "exp",
+    "https://api.openai.com/auth",
+    "https://api.openai.com/mfa",
+    "iat",
+    "iss",
+    "jti",
+    "nbf",
+    "pwd_auth_time",
+    "scp",
+    "session_id",
+    "sub"
+  ],
+  "auth_claim_names": [
+    "amr",
+    "chatgpt_account_id",
+    "chatgpt_account_user_id",
+    "chatgpt_compute_residency",
+    "chatgpt_plan_type",
+    "chatgpt_user_id",
+    "user_id"
+  ],
+  "plan_type": "team"
+}

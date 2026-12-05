@@ -1,0 +1,23 @@
+{
+  "url": "https://api.chatgpt.com/v1/sessions/responses",
+  "method": "POST",
+  "status": 400,
+  "content_type": "application/json",
+  "request_id": "4cd164b6-fc49-4597-af7c-47c5ee84f590",
+  "response_bytes": 181,
+  "elapsed_seconds": 0.917,
+  "body_keys": [
+    "error"
+  ],
+  "error": {
+    "message": "Unknown parameter: 'max_output_tokens'.",
+    "type": "invalid_request_error",
+    "param": "max_output_tokens",
+    "code": "unknown_parameter"
+  },
+  "explicit_requested_model": "gpt-5.6-terra",
+  "response_status": null,
+  "usage": null,
+  "automatic_retry": false,
+  "automatic_model_fallback": false
+}

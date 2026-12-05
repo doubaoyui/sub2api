@@ -1,0 +1,30 @@
+[
+  {
+    "path": "/oauth/authorize",
+    "status": 530,
+    "location_origin_path": "",
+    "set_cookie_names": [
+      "_cfuvid"
+    ],
+    "cookie_names_in_jar": [
+      "_cfuvid"
+    ],
+    "content_type": "application/json",
+    "body_bytes": 120,
+    "credential_submission": false
+  },
+  {
+    "path": "/api/accounts/authorize",
+    "status": 530,
+    "location_origin_path": "",
+    "set_cookie_names": [
+      "_cfuvid"
+    ],
+    "cookie_names_in_jar": [
+      "_cfuvid"
+    ],
+    "content_type": "application/json",
+    "body_bytes": 120,
+    "credential_submission": false
+  }
+]
